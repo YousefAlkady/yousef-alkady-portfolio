@@ -33,9 +33,11 @@ export default function ClipScrub({ name, progress, className, eager }: Props) {
     const v = ref.current;
     if (!v || !base) return;
     const tick = () => {
-      if (!v.duration || isNaN(v.duration)) return;
+      // never interrupt a seek in flight: re-seeking every frame meant no frame ever got painted,
+      // so on a quick scroll the clip froze and then jumped to the end (the scene looked skipped)
+      if (!v.duration || isNaN(v.duration) || v.seeking) return;
       const t = Math.min(1, Math.max(0, progress())) * (v.duration - 0.05);
-      if (Math.abs(v.currentTime - t) > 1 / 60) v.currentTime = t;
+      if (Math.abs(v.currentTime - t) > 1 / 48) v.currentTime = t;
     };
     gsap.ticker.add(tick);
     return () => gsap.ticker.remove(tick);

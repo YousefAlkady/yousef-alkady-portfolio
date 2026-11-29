@@ -11,7 +11,7 @@ const fullName = (i: number) => {
 };
 
 /** Act 3 hub UI. The planets are drawn in the shared Canvas; these buttons sit on top of them. */
-export default function Hub() {
+export default function Hub({ vh }: { vh: number }) {
   const [focus, setFocus] = useState(-1);
   const [list, setList] = useState(false);
 
@@ -51,7 +51,7 @@ export default function Hub() {
   }, []);
 
   return (
-    <section id="hub" className="hub" aria-label="Galaxy hub">
+    <section id="hub" className="hub" style={{ minHeight: `${vh}vh` }} aria-label="Galaxy hub">
       <h2 className="sr-only">Choose a destination</h2>
       <div className="hub-ui" data-no-pt>
         <p className="k hub-kicker" aria-hidden="true">04 / Choose a destination</p>

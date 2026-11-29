@@ -26,7 +26,7 @@ export default function EduStage() {
         root.current!.classList.add("is-live");
         const tl = gsap.timeline({
           defaults: { ease: "none" },
-          scrollTrigger: { trigger: root.current, start: "top top", end: "+=260%", pin: true, scrub: true, anticipatePin: 1 },
+          scrollTrigger: { trigger: root.current, start: "top top", end: "+=420%", pin: true, scrub: true, anticipatePin: 1 },
         });
         // beat 1: MSA, slow push-in, title rises out of its masks (also plays on load)
         gsap.fromTo(q(".edu-hero .ln"), { yPercent: 110 }, { yPercent: 0, duration: 1.1, stagger: 0.12, ease: "power3.out", delay: 0.2 });
@@ -47,7 +47,7 @@ export default function EduStage() {
         // beat 3: the photo goes dark, certifications land one by one
         tl.to(q(".edu-dim"), { opacity: 0.86, duration: 10 }, 68);
         tl.fromTo(q(".edu-cert-k, .edu-cert li"), { opacity: 0, x: -30 }, { opacity: 1, x: 0, duration: 6, stagger: 3 }, 74);
-        tl.to({}, { duration: 6 }, 94);
+        tl.to({}, { duration: 24 }, 94); // hold: certifications stay up to be read before contact
         return () => root.current?.classList.remove("is-live");
       });
       return () => { mm.revert(); delete html.dataset.tone; };

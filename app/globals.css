@@ -296,7 +296,7 @@ html:has(.page) .nav::before { content: ""; position: absolute; inset: 0 0 -26px
 /* short laptop windows (Windows display scaling): tighter heading so the strip keeps most of the screen */
 @media (max-height: 760px) and (min-width: 900px) {
   .xp.is-pinned .page-head { padding-top: 70px; }
-  .xp.is-pinned .page-head .back { display: none; }
+  .xp.is-pinned .page-head .back { padding: 2px 0; } /* keep the way back even on short screens */
   .xp.is-pinned .page-title { font-size: clamp(26px, 7.5vh, 56px); }
   .xp.is-pinned .page-aside { font-size: 13px; }
   .xp.is-pinned .xp-scroll { margin-top: 16px; }
@@ -351,9 +351,9 @@ html:has(.page) .nav::before { content: ""; position: absolute; inset: 0 0 -26px
 .edu-title { white-space: nowrap; font-size: clamp(48px, 9.5vw, 170px); line-height: .9; margin: 18px 0 26px; }
 .edu-degree { font-size: clamp(30px, 4.6vw, 78px); line-height: .95; margin: 16px 0 22px; max-width: 16ch; }
 .edu-deg .low { max-width: 60ch; font-size: clamp(15px, 1.2vw, 18px); opacity: .8; margin-bottom: 18px; }
-.edu-cert { bottom: auto; top: 50%; transform: translateY(-50%); }
+.edu-cert { top: 0; bottom: 0; display: flex; flex-direction: column; justify-content: center; } /* flex, not translate: the parallax tween owns transform */
 .edu-cert ul { list-style: none; padding: 0; margin-top: 22px; border-top: 1px solid rgba(237,234,228,.2); }
-.edu-cert li { padding: 22px 0; border-bottom: 1px solid rgba(237,234,228,.2); font: 300 clamp(18px, 2.2vw, 34px)/1.25 var(--font); }
+.edu-cert li { padding: clamp(10px, 2.6vh, 22px) 0; border-bottom: 1px solid rgba(237,234,228,.2); font: 300 clamp(16px, min(2.2vw, 3.4vh), 34px)/1.25 var(--font); } /* all four fit one screen, short laptops too */
 .edu-stage.is-live { height: 100vh; height: 100svh; }
 .edu-stage.is-live .edu-img-2, .edu-stage.is-live .edu-deg > *, .edu-stage.is-live .edu-cert-k, .edu-stage.is-live .edu-cert li { opacity: 0; }
 .edu-stage.is-live .edu-img-2 { opacity: 1; clip-path: inset(100% 0 0 0); }
@@ -394,7 +394,7 @@ html:has(.page) .nav::before { content: ""; position: absolute; inset: 0 0 -26px
 /* very short windows (e.g. 125% Windows scaling + browser zoom): give the strip almost the whole screen */
 @media (max-height: 560px) and (min-width: 900px) {
   .xp.is-pinned .page-head { padding-top: 58px; }
-  .xp.is-pinned .page-head .k, .xp.is-pinned .page-aside { display: none; }
+  .xp.is-pinned .page-head .k:not(.back), .xp.is-pinned .page-aside { display: none; }
   .xp.is-pinned .page-title { font-size: clamp(22px, 6.5vh, 40px); margin-top: 0; }
   .xp.is-pinned .page-head-row { margin-top: 0; }
   .xp.is-pinned .xp-scroll { margin-top: 10px; }

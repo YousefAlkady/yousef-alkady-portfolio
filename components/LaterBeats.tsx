@@ -32,7 +32,7 @@ export default function LaterBeats() {
       clips.forEach((b, i) => {
         ScrollTrigger.create({
           trigger: `#${b.id}`,
-          start: "top bottom",
+          start: "top 70%", // after the dissolve, so no part of the clip plays while it is still fading in
           end: b.clipEnd,
           onEnter: () => { if (b.id === "beat-4c") scroll.near = 1; },
           onUpdate: (self) => { scroll.clips[b.id] = self.progress; },
@@ -175,7 +175,7 @@ export default function LaterBeats() {
 
       {LATER.map((b) =>
         b.id === "hub" ? (
-          <Hub key={b.id} />
+          <Hub key={b.id} vh={b.vh} />
         ) : b.id === "contact" ? (
           <Contact key={b.id} />
         ) : "clip" in b ? (
