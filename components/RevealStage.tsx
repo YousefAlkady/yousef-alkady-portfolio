@@ -77,7 +77,8 @@ function useH3() {
   return useMemo(() => {
     const v = document.createElement("video");
     // h3s / nyc-s: the reveal re-composited onto the drive-off set (scripts/comp-h3d.py), so the street never changes
-    Object.assign(v, { src: `/media/h3s${PHONE ? "-m" : ""}.mp4`, muted: true, playsInline: true, preload: "auto" });
+    // ?v=2: car relit to match h4c at the cut; the query busts the 1-year edge cache on the old file
+    Object.assign(v, { src: `/media/h3s${PHONE ? "-m" : ""}.mp4?v=2`, muted: true, playsInline: true, preload: "auto" });
     const tex = new THREE.VideoTexture(v);
     const redraw = () => { tex.needsUpdate = true; scroll.invalidate(); };
     v.addEventListener("loadeddata", redraw);
