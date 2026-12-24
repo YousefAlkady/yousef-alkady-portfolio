@@ -5,11 +5,12 @@ import * as THREE from "three";
 import { PLANETS, galaxy } from "@/lib/galaxy";
 import { HUB_MODELS, hubUrl } from "@/lib/hubModels";
 import SpaceScene from "./SpaceScene";
-import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
+import { HubLoader } from "@/lib/hubLoader";
+import Safe from "./Safe";
 
 // downloaded planet models, normalised to radius 1 by the export; slow self-rotation, lit by the hub sun
 function HubPlanet({ file, r }: { file: string; r: number }) {
-  const gltf = useLoader(GLTFLoader, hubUrl(file));
+  const gltf = useLoader(HubLoader, hubUrl(file));
   const obj = useMemo(() => gltf.scene.clone(true), [gltf]);
   const clouds = useMemo(() => obj.getObjectByName("stylized_clouds") ?? null, [obj]);
   const ref = useRef<THREE.Group>(null);
@@ -54,6 +55,9 @@ function Rim({ r, color }: { r: number; color: string }) {
     </mesh>
   );
 }
+
+// stands in for a planet until its model arrives
+const Plain = ({ r, color }: { r: number; color: string }) => <mesh><sphereGeometry args={[r, 48, 32]} /><meshStandardMaterial color={color} roughness={0.9} /></mesh>;
 
 export default function Galaxy() {
   const maps = useLoader(THREE.TextureLoader, TEX);
@@ -141,9 +145,9 @@ export default function Galaxy() {
               <meshStandardMaterial map={maps[0]} emissiveMap={maps[1]} emissive="#ffd9a0" emissiveIntensity={0.9} roughness={0.75} metalness={0} />
             </mesh>
           ) : p.id === "projects" ? (
-            <HubPlanet file={HUB_MODELS.projects} r={p.r} />
+            <Safe fallback={<Plain r={p.r} color="#5c2438" />}><HubPlanet file={HUB_MODELS.projects} r={p.r} /></Safe>
           ) : p.id === "experiences" ? (
-            <HubPlanet file={HUB_MODELS.experiences} r={p.r} />
+            <Safe fallback={<Plain r={p.r} color="#6b4a22" />}><HubPlanet file={HUB_MODELS.experiences} r={p.r} /></Safe>
           ) : (
             <ShatteringMoon r={p.r} />
           )}

@@ -10,8 +10,8 @@ import { scroll } from "@/lib/scrollStore";
 // H1 scrubs the stand beat; H2 scrubs the device beat (Act 1 units)
 const H1_CLIP = true; // h1.mp4 / h1-m.mp4 = H1b (Kling 4.0, watermark removed); old clips kept as h1-v1.mp4 / h1-m-v1.mp4
 const h1Progress = () => (scroll.act1 - S.stand) / (S.device - S.stand);
-// H2 reaches its last frame 14 units before the end, so it can dissolve into the identical canvas plate
-const h2Progress = () => (scroll.act1 - S.device) / (ACT1_TOTAL - 14 - S.device);
+// H2 plays right up to the cut
+const h2Progress = () => (scroll.act1 - S.device) / (ACT1_TOTAL - 4 - S.device);
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
@@ -76,7 +76,6 @@ export default function Act1() {
             onUpdate: (self) => {
               scroll.act1 = self.progress * ACT1_TOTAL;
               root.current?.classList.toggle("is-past", scroll.act1 > 95); // stops the name's weight sweep off screen
-              if (scroll.act1 > ACT1_TOTAL - 20) scroll.invalidate(); // canvas plate takes over at the end
             },
           },
         });
@@ -119,9 +118,8 @@ export default function Act1() {
           n: 500, duration: 30, ease: "power2.out",
           onUpdate: () => { const e = q(".count")[0]; if (e) e.textContent = `${Math.round(chip.n)}+`; },
         }, S.device + 26);
-        // hand-off to the street: text and bubble fade, then the video dissolves into the identical canvas plate
-        fadeOut(`${L("builder")}, .msg`, ACT1_TOTAL - 28, 10);
-        fadeOut(".frame", ACT1_TOTAL - 11, 9);
+        // text and bubble fade on the phone, then a straight cut to the car (LaterBeats)
+        fadeOut(`${L("builder")}, .msg`, ACT1_TOTAL - 14, 10);
       });
       return () => { mm.revert(); window.removeEventListener("pointermove", repel); delete html.dataset.tone; };
     },
@@ -133,7 +131,7 @@ export default function Act1() {
       <div className="frame">
         <div className="pad" />
         {/* until the new H1b clip (sits up from the K1c still) is in, hold the K1c still: the old h1 clip is off-centre and softer */}
-        {H1_CLIP ? <ClipScrub className="media media-1" name="h1" progress={h1Progress} eager /> : <div className="media media-1" aria-hidden="true" />}
+        {H1_CLIP ? <ClipScrub className="media media-1" name="h1" progress={h1Progress} /> : <div className="media media-1" aria-hidden="true" />}
         <ClipScrub className="media media-2" name="h2" progress={h2Progress} />
         <div className="shade" />
         {/* incoming message, beside his head: plain system-style bubble */}

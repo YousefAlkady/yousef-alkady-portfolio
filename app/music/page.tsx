@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import AsciiEye from "@/components/AsciiEye";
 import BeatPlayer from "@/components/BeatPlayer";
 import Contact from "@/components/Contact";
 import PageHead from "@/components/PageHead";
@@ -36,6 +37,7 @@ export default function Page() {
           </div>
         </div>
       </section>
+      <AsciiEye />
       <Contact />
     </main>
   );

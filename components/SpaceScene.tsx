@@ -1,12 +1,13 @@
 "use client";
 // Hub backdrop: nebula sky, a few pulsing novas, a drifting asteroid field and original ships on patrol.
 // Sky and novas are built in code; ships, rocks and hull debris are downloaded CC BY models (see HubModels).
-import { Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useFrame, useLoader } from "@react-three/fiber";
 import * as THREE from "three";
-import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
+import { HubLoader } from "@/lib/hubLoader";
+import Safe from "./Safe";
 import { scroll } from "@/lib/scrollStore";
-import { HUB_MODELS } from "@/lib/hubModels";
+import { HUB_MODELS, hubUrl as HUB } from "@/lib/hubModels";
 
 const nebulaFrag = /* glsl */ `
 varying vec3 vP;
@@ -85,9 +86,8 @@ function Novas() {
   );
 }
 
-// Sketchfab models (CC BY, credited in the contact section), exported light for the web into /media/hub.
+// Sketchfab models (CC BY, credited in the contact section), exported light for the web into /media/hub2.
 // Ships face +X with engines at -X; cruiser is 10 units long, fighter 4; rocks and hull pieces about 1-3.
-const HUB = (n: string) => `/media/hub/${n}.glb`;
 const ROCKS = HUB_MODELS.rocks;
 
 function firstMesh(scene: THREE.Object3D) {
@@ -98,7 +98,7 @@ function firstMesh(scene: THREE.Object3D) {
 
 // one instanced mesh per rock model: a few draw calls for the whole field
 function RockField({ url, count, seed }: { url: string; count: number; seed: number }) {
-  const gltf = useLoader(GLTFLoader, url);
+  const gltf = useLoader(HubLoader, url);
   const src = useMemo(() => firstMesh(gltf.scene), [gltf]);
   const ref = useRef<THREE.InstancedMesh>(null);
   const rocks = useMemo(() => {
@@ -138,8 +138,8 @@ const HULLS: { n: string; pos: [number, number, number]; s: number; spin: [numbe
   { n: "hull-2", pos: [-2.8, 3.0, -7], s: 0.14, spin: [0.08, 0.05, -0.07] },
 ];
 function Hulls() {
-  const g1 = useLoader(GLTFLoader, HUB("hull-1"));
-  const g2 = useLoader(GLTFLoader, HUB("hull-2"));
+  const g1 = useLoader(HubLoader, HUB("hull-1"));
+  const g2 = useLoader(HubLoader, HUB("hull-2"));
   const objs = useMemo(() => HULLS.map((h) => (h.n === "hull-1" ? g1 : g2).scene.clone(true)), [g1, g2]);
   const refs = useRef<(THREE.Group | null)[]>([]);
   useFrame((st, dt) => {
@@ -195,7 +195,7 @@ function Trail({ x, len, width, color }: { x: number; len: number; width: number
 }
 
 function Ship({ kind, color }: { kind: "cruiser" | "fighter"; color?: string }) {
-  const gltf = useLoader(GLTFLoader, HUB(kind === "cruiser" ? HUB_MODELS.cruiser : HUB_MODELS.fighter));
+  const gltf = useLoader(HubLoader, HUB(kind === "cruiser" ? HUB_MODELS.cruiser : HUB_MODELS.fighter));
   // normalise to the lengths the routes expect (cruiser 10, fighter 4) so models can be swapped under the same name
   const obj = useMemo(() => {
     const o = gltf.scene.clone(true);
@@ -256,7 +256,7 @@ function Ships() {
 
 // R2-D2, lost in space: drifts on a lazy loop, tumbles head over feet, spins his dome in fits and wobbles
 function R2({ file }: { file: string }) {
-  const gltf = useLoader(GLTFLoader, HUB(file));
+  const gltf = useLoader(HubLoader, HUB(file));
   const obj = useMemo(() => gltf.scene.clone(true), [gltf]);
   const dome = useMemo(() => obj.getObjectByName("dome") ?? null, [obj]);
   const g = useRef<THREE.Group>(null);
@@ -283,19 +283,20 @@ function HubModels({ phone }: { phone: boolean }) {
   // fetch + parse every hub model while the browser is idle after load, long before anyone scrolls there
   useEffect(() => {
     const files = [...ROCKS, ...HUB_MODELS.hulls, HUB_MODELS.cruiser, HUB_MODELS.fighter, HUB_MODELS.projects, HUB_MODELS.experiences, ...(HUB_MODELS.droid ? [HUB_MODELS.droid] : [])];
-    const go = () => files.forEach((n) => useLoader.preload(GLTFLoader, HUB(n)));
+    const go = () => files.forEach((n) => useLoader.preload(HubLoader, HUB(n)));
     const id = "requestIdleCallback" in window ? requestIdleCallback(go, { timeout: 4000 }) : (setTimeout(go, 2000) as unknown as number);
     return () => ("cancelIdleCallback" in window ? cancelIdleCallback(id) : clearTimeout(id));
   }, []);
   if (!on) return null;
   const per = phone ? 12 : 26;
   return (
-    <Suspense fallback={null}>
-      {ROCKS.map((n, i) => <RockField key={n} url={HUB(n)} count={per} seed={11 + i * 97} />)}
-      <Hulls />
-      <Ships />
-      {HUB_MODELS.droid && <R2 file={HUB_MODELS.droid} />}
-    </Suspense>
+    <>
+      {/* each on its own, so one slow or missing model never holds back the rest */}
+      {ROCKS.map((n, i) => <Safe key={n}><RockField url={HUB(n)} count={per} seed={11 + i * 97} /></Safe>)}
+      <Safe><Hulls /></Safe>
+      <Safe><Ships /></Safe>
+      {HUB_MODELS.droid && <Safe><R2 file={HUB_MODELS.droid} /></Safe>}
+    </>
   );
 }
 
