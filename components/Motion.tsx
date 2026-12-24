@@ -85,6 +85,7 @@ export default function Motion() {
     };
     // same page, curtain shut: land on the target in one step, settle every scrubbed scene there, then lift
     const jump = (url: URL, id: string) => {
+      gsap.delayedCall(0.15, lift); // a beat for the clips to seek; booked first, so nothing below can leave the curtain shut
       const el = id ? document.getElementById(id) : null;
       const y = el ? el.getBoundingClientRect().top + scrollY : 0;
       document.querySelector(".nav-menu")?.removeAttribute("open"); // the phone menu only closes itself on a route change
@@ -93,11 +94,11 @@ export default function Motion() {
       if (lenis) lenis.scrollTo(y, { immediate: true, force: true });
       else window.scrollTo(0, y);
       ScrollTrigger.update();
-      ScrollTrigger.getAll().forEach((t) => t.getTween()?.progress(1)); // no catch-up tweens left playing under the curtain
+      // no catch-up tweens left playing under the curtain. With `scrub: true` there is none, and GSAP returns a plain value
+      ScrollTrigger.getAll().forEach((t) => { const tw = t.getTween() as gsap.core.Tween | boolean | undefined; if (tw && typeof tw === "object") tw.progress(1); });
       scroll.invalidate();
       const to = url.pathname + url.search + url.hash;
       if (to !== location.pathname + location.search + location.hash) history.replaceState(history.state, "", to);
-      gsap.delayedCall(0.15, lift); // a beat for the clips to seek to their new frame
     };
     window.addEventListener("click", onClick, true);
     return () => window.removeEventListener("click", onClick, true);

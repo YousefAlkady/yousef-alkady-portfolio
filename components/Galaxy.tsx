@@ -1,5 +1,5 @@
 "use client";
-import { useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { useFrame, useLoader, useThree } from "@react-three/fiber";
 import * as THREE from "three";
 import { PLANETS, galaxy } from "@/lib/galaxy";
@@ -7,6 +7,7 @@ import { HUB_MODELS, hubUrl } from "@/lib/hubModels";
 import SpaceScene from "./SpaceScene";
 import { HubLoader } from "@/lib/hubLoader";
 import Safe from "./Safe";
+import { warmScene } from "@/lib/warm";
 
 // downloaded planet models, normalised to radius 1 by the export; slow self-rotation, lit by the hub sun
 function HubPlanet({ file, r }: { file: string; r: number }) {
@@ -70,7 +71,8 @@ export default function Galaxy() {
   const look = useMemo(() => new THREE.Vector3(), []);
   const goal = useMemo(() => new THREE.Vector3(), []);
   const v = useMemo(() => new THREE.Vector3(), []);
-  const warmed = useRef(false);
+  const gl = useThree((s) => s.gl), scene = useThree((s) => s.scene);
+  useEffect(() => warmScene(gl, scene, camera, () => group.current), [gl, scene, camera]);
   const reduced = useMemo(() => window.matchMedia("(prefers-reduced-motion: reduce)").matches, []);
   const stars = useMemo(() => starGeometry(window.innerWidth < 768 ? 300 : 700), []);
 
@@ -78,8 +80,6 @@ export default function Galaxy() {
     const g = group.current;
     if (!g) return;
     const h = scroll.hub;
-    // compile the hub's shaders during the drive-off, so the first hub frame doesn't stall on them
-    if (!warmed.current && scroll.near > 0) { g.visible = true; state.gl.compileAsync(state.scene, state.camera); warmed.current = true; }
     g.visible = h > 0;
     if (!g.visible) return;
     g.scale.setScalar(Math.max(0.001, 1 - Math.pow(1 - h, 3)));

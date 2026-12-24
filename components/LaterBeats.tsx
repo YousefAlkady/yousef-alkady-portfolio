@@ -27,7 +27,7 @@ export default function LaterBeats() {
       const CUT = reduced ? "top 40%" : "top bottom";
       const street = (on: boolean) => () => {
         if (frame) frame.style.opacity = on ? "1" : "0";
-        if (on) { scroll.near = 1; scroll.invalidate(); } // the galaxy mounts its models and warms its shaders during the drive
+        if (on) { scroll.near = 1; scroll.invalidate(); } // the galaxy warms up even mid-scroll from here (lib/warm.ts)
       };
       ScrollTrigger.create({
         trigger: "#beat-4c", start: CUT, end: "bottom bottom",

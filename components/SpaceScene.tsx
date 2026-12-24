@@ -1,12 +1,11 @@
 "use client";
 // Hub backdrop: nebula sky, a few pulsing novas, a drifting asteroid field and original ships on patrol.
 // Sky and novas are built in code; ships, rocks and hull debris are downloaded CC BY models (see HubModels).
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef } from "react";
 import { useFrame, useLoader } from "@react-three/fiber";
 import * as THREE from "three";
 import { HubLoader } from "@/lib/hubLoader";
 import Safe from "./Safe";
-import { scroll } from "@/lib/scrollStore";
 import { HUB_MODELS, hubUrl as HUB } from "@/lib/hubModels";
 
 const nebulaFrag = /* glsl */ `
@@ -276,10 +275,8 @@ function R2({ file }: { file: string }) {
   );
 }
 
-// the downloaded models mount during the drive-off, so the fetch/parse hitch lands before the hub is on screen
+// the downloaded models mount (hidden) as they arrive, so lib/warm.ts can prepare them before the hub is on screen
 function HubModels({ phone }: { phone: boolean }) {
-  const [on, setOn] = useState(false);
-  useFrame(() => { if (!on && (scroll.near > 0 || scroll.hub > 0)) setOn(true); });
   // fetch + parse every hub model while the browser is idle after load, long before anyone scrolls there
   useEffect(() => {
     const files = [...ROCKS, ...HUB_MODELS.hulls, HUB_MODELS.cruiser, HUB_MODELS.fighter, HUB_MODELS.projects, HUB_MODELS.experiences, ...(HUB_MODELS.droid ? [HUB_MODELS.droid] : [])];
@@ -287,7 +284,6 @@ function HubModels({ phone }: { phone: boolean }) {
     const id = "requestIdleCallback" in window ? requestIdleCallback(go, { timeout: 4000 }) : (setTimeout(go, 2000) as unknown as number);
     return () => ("cancelIdleCallback" in window ? cancelIdleCallback(id) : clearTimeout(id));
   }, []);
-  if (!on) return null;
   const per = phone ? 12 : 26;
   return (
     <>

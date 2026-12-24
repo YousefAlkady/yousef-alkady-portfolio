@@ -72,9 +72,10 @@ html:has(.page) .nav::before { content: ""; position: absolute; inset: 0 0 -26px
 .shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(10,10,11,0) 55%, rgba(10,10,11,.74)); pointer-events: none; }
 
 .name { position: absolute; z-index: 4; left: 3vw; right: 3vw; top: clamp(84px, 12.5vh, 128px); display: flex; justify-content: space-between; font-size: 8.45vw; color: #121214; mix-blend-mode: multiply; pointer-events: none; }
-.name span { display: inline-block; animation: sweep 7s ease-in-out infinite; animation-delay: calc(var(--i) * -.5s); will-change: transform; }
+.name span { display: inline-block; animation: sweep 7s steps(60) infinite; animation-delay: calc(var(--i) * -.5s); will-change: transform; }
 .name .sp { width: 4.4vw; }
 .act1.is-past .name span { animation-play-state: paused; }
+/* steps(60): every letter lands on the same 60 weights, so the browser reuses them. A smooth ease made a new weight per letter per frame (20 ms of layout on phones) */
 @keyframes sweep { 0%, 100% { font-weight: 120; } 50% { font-weight: 900; } }
 .hero-meta { position: absolute; z-index: 4; left: var(--gut); right: var(--gut); bottom: 40px; display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; color: var(--bone); }
 .tagline { margin-top: 14px; font: 300 clamp(19px, 1.85vw, 27px)/1.25 var(--font); letter-spacing: -.01em; }
@@ -156,7 +157,8 @@ html:has(.page) .nav::before { content: ""; position: absolute; inset: 0 0 -26px
 .contact-title { font-size: clamp(42px, 10.4vw, 176px); margin-top: 26px; }
 .contact-title .row { display: block; white-space: nowrap; }
 .contact-title .row span { display: inline-block; }
-.contact.is-in .contact-title .row:first-child span { animation: sweep 7s ease-in-out infinite; animation-delay: calc(var(--i) * -.45s); }
+@media (max-width: 767px) { .contact-title .row.thin { margin-top: 14px; } } /* the parallax pulls the lines together; keep them apart on phones */
+.contact.is-in .contact-title .row:first-child span { animation: sweep 7s steps(60) infinite; animation-delay: calc(var(--i) * -.45s); }
 .contact-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 32px; margin-top: clamp(40px, 9vh, 96px); }
 .contact-links { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 28px clamp(28px, 4vw, 56px); }
 .contact-links .k { display: block; margin-bottom: 12px; }
